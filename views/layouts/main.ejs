@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | FreshBasket</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <span class="logo-icon">🧺</span>
+      <span class="logo-text">Fresh<strong>Basket</strong></span>
+    </a>
+
+    <div class="nav-search">
+      <form action="/search" method="GET" class="search-form">
+        <i class="fa fa-search search-icon"></i>
+        <input type="text" name="q" placeholder="Search groceries, restaurants…" class="search-input" id="searchInput" autocomplete="off" value="<%= typeof query !== 'undefined' ? query : '' %>">
+        <div class="search-suggestions" id="searchSuggestions"></div>
+      </form>
+    </div>
+
+    <div class="nav-actions">
+      <% if (user) { %>
+        <a href="/customer/wishlist" class="nav-action-btn" title="Wishlist">
+          <i class="fa fa-heart"></i>
+          <span class="badge wishlist-badge" id="wishlistBadge"></span>
+        </a>
+        <a href="/customer/cart" class="nav-action-btn cart-btn" title="Cart">
+          <i class="fa fa-shopping-cart"></i>
+          <% if (cartCount > 0) { %><span class="badge cart-badge"><%= cartCount %></span><% } %>
+        </a>
+        <div class="nav-user-menu">
+          <button class="nav-user-btn">
+            <img src="<%= user.avatar %>" alt="" class="user-avatar-sm" onerror="this.src='/images/default-avatar.png'">
+            <span class="user-name-nav"><%= user.name.split(' ')[0] %></span>
+            <i class="fa fa-chevron-down" style="font-size:10px"></i>
+          </button>
+          <div class="user-dropdown">
+            <% if (user.role === 'customer') { %>
+              <a href="/customer/dashboard"><i class="fa fa-grid-2"></i> Dashboard</a>
+              <a href="/customer/orders"><i class="fa fa-bag-shopping"></i> My Orders</a>
+              <a href="/customer/wishlist"><i class="fa fa-heart"></i> Wishlist</a>
+              <a href="/customer/profile"><i class="fa fa-user"></i> Profile</a>
+            <% } else if (user.role === 'vendor') { %>
+              <a href="/vendor/dashboard"><i class="fa fa-store"></i> Vendor Panel</a>
+            <% } else if (user.role === 'admin') { %>
+              <a href="/admin/dashboard"><i class="fa fa-shield"></i> Admin Panel</a>
+            <% } else if (user.role === 'delivery') { %>
+              <a href="/delivery/dashboard"><i class="fa fa-motorcycle"></i> Delivery Panel</a>
+            <% } %>
+            <div class="dropdown-divider"></div>
+            <a href="/auth/logout" class="logout-link"><i class="fa fa-arrow-right-from-bracket"></i> Logout</a>
+          </div>
+        </div>
+      <% } else { %>
+        <a href="/auth/login" class="btn-ghost-nav">Login</a>
+        <a href="/auth/register" class="btn-primary-nav">Sign Up</a>
+      <% } %>
+    </div>
+  </div>
+</nav>
+
+<!-- ── FLASH MESSAGES ─────────────────────────────────────────────────────── -->
+<% if (success && success.length) { %>
+  <div class="flash flash-success"><i class="fa fa-circle-check"></i> <%= success[0] %> <button class="flash-close" onclick="this.parentElement.remove()">×</button></div>
+<% } %>
+<% if (error && error.length) { %>
+  <div class="flash flash-error"><i class="fa fa-circle-xmark"></i> <%= error[0] %> <button class="flash-close" onclick="this.parentElement.remove()">×</button></div>
+<% } %>
+
+<!-- ── MAIN CONTENT ───────────────────────────────────────────────────────── -->
+<main>
+  <%- body %>
+</main>
+
+<!-- ── FOOTER ────────────────────────────────────────────────────────────────  -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="/" class="nav-logo">
+        <span class="logo-icon">🧺</span>
+        <span class="logo-text">Fresh<strong>Basket</strong></span>
+      </a>
+      <p>Your neighbourhood store, delivered fast. Groceries, restaurant food, essentials — all in one place.</p>
+      <div class="social-links">
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+      </div>
+    </div>
+    <div class="footer-links">
+      <div>
+        <h4>Shop</h4>
+        <a href="/stores">All Stores</a>
+        <a href="/stores?category=grocery">Groceries</a>
+        <a href="/stores?category=restaurant">Restaurants</a>
+        <a href="/stores?category=pharmacy">Pharmacy</a>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="#">About Us</a>
+        <a href="#">Careers</a>
+        <a href="#">Partner with Us</a>
+        <a href="#">Blog</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="#">Help Centre</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Refund Policy</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© <%= new Date().getFullYear() %> FreshBasket. Built with ❤️ for your 3rd year project.</p>
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

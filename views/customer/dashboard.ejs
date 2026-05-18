@@ -1,0 +1,71 @@
+<div style="max-width: 900px;">
+  <!-- Hero greeting -->
+  <div class="cust-dash-hero">
+    <div>
+      <h2>Hello, <%= user.name.split(' ')[0] %>! 👋</h2>
+      <p>What would you like to order today?</p>
+    </div>
+    <a href="/stores" class="btn" style="background:white; color:var(--saffron); font-family:var(--font-display);">
+      <i class="fa fa-store"></i> Browse Stores
+    </a>
+  </div>
+
+  <!-- Quick links -->
+  <div class="quick-links">
+    <a href="/stores" class="quick-link-card">
+      <div class="quick-link-icon">🏪</div>
+      <div class="quick-link-label">Browse Stores</div>
+    </a>
+    <a href="/customer/orders" class="quick-link-card">
+      <div class="quick-link-icon">📦</div>
+      <div class="quick-link-label">My Orders</div>
+    </a>
+    <a href="/customer/wishlist" class="quick-link-card">
+      <div class="quick-link-icon">❤️</div>
+      <div class="quick-link-label">Wishlist</div>
+    </a>
+    <a href="/customer/cart" class="quick-link-card">
+      <div class="quick-link-icon">🛒</div>
+      <div class="quick-link-label">My Cart</div>
+    </a>
+    <a href="/customer/addresses" class="quick-link-card">
+      <div class="quick-link-icon">📍</div>
+      <div class="quick-link-label">Addresses</div>
+    </a>
+    <a href="/customer/profile" class="quick-link-card">
+      <div class="quick-link-icon">👤</div>
+      <div class="quick-link-label">Profile</div>
+    </a>
+  </div>
+
+  <!-- Recent orders -->
+  <% if (recentOrders.length) { %>
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+    <h3 style="font-size:1.1rem;">Recent Orders</h3>
+    <a href="/customer/orders" class="section-link" style="font-size:13px;">View all <i class="fa fa-arrow-right"></i></a>
+  </div>
+  <div class="order-list">
+    <% recentOrders.forEach(order => { %>
+    <a href="/customer/orders/<%= order._id %>" class="order-card">
+      <div class="order-img" style="display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--saffron-light);">🛒</div>
+      <div class="order-info">
+        <div class="order-number">#<%= order.orderNumber %></div>
+        <div class="order-store"><%= order.vendor?.vendorInfo?.storeName || order.vendor?.name %></div>
+        <div class="order-items-preview"><%= order.items.slice(0,2).map(i=>i.name).join(', ') %><% if(order.items.length > 2) { %> +<%= order.items.length-2 %> more<% } %></div>
+      </div>
+      <div style="text-align:right; flex-shrink:0;">
+        <div class="order-status-badge status-<%= order.status %>" style="margin-bottom:6px;"><%= order.status.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()) %></div>
+        <div style="font-family:var(--font-display);font-weight:700;">₹<%= order.pricing.total %></div>
+      </div>
+    </a>
+    <% }) %>
+  </div>
+  <% } else { %>
+  <div style="text-align:center; padding:48px 20px; background:var(--surface); border-radius:var(--radius-lg);">
+    <div style="font-size:48px; margin-bottom:12px;">🛍️</div>
+    <h3 style="margin-bottom:8px;">No orders yet</h3>
+    <p style="margin-bottom:20px;">Discover stores near you and place your first order!</p>
+    <a href="/stores" class="btn btn-primary">Browse Stores</a>
+  </div>
+  <% } %>
+</div>

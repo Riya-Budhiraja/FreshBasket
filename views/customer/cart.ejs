@@ -1,0 +1,92 @@
+<div style="max-width:1100px; margin:0 auto; padding:32px 24px;">
+  <h2 style="margin-bottom:24px; font-family:var(--font-display);">
+    <i class="fa fa-shopping-cart" style="color:var(--saffron);"></i> My Cart
+  </h2>
+
+  <% if (!cartItems.length) { %>
+  <div style="text-align:center; padding:80px 20px;">
+    <div style="font-size:72px; margin-bottom:20px;">🛒</div>
+    <h2 style="margin-bottom:8px;">Your cart is empty</h2>
+    <p style="margin-bottom:28px;">Browse our stores and add items to your cart.</p>
+    <a href="/stores" class="btn btn-primary btn-lg">Browse Stores</a>
+  </div>
+  <% } else { %>
+  <div class="cart-layout">
+    <!-- Items -->
+    <div>
+      <% if (vendor) { %>
+      <div style="display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:14px 18px; margin-bottom:16px;">
+        <span style="font-size:24px;">🏪</span>
+        <div>
+          <div style="font-weight:600; font-size:14px;">Ordering from</div>
+          <div style="font-size:13px; color:var(--ink-3);"><%= vendor.vendorInfo?.storeName || vendor.name %></div>
+        </div>
+        <form action="/customer/cart/clear" method="POST" style="margin-left:auto;">
+          <button type="submit" class="btn btn-sm" style="background:#fff0f0;color:var(--red);border:1px solid #fca5a5;" onclick="return confirm('Clear cart?')">
+            <i class="fa fa-trash"></i> Clear Cart
+          </button>
+        </form>
+      </div>
+      <% } %>
+
+      <div class="cart-items">
+        <% cartItems.forEach(item => { %>
+        <div class="cart-item" data-price="<%= item.price %>">
+          <img class="cart-item-img" src="<%= item.product?.thumbnail || '/images/product-placeholder.png' %>" alt="<%= item.product?.name %>" onerror="this.src='/images/product-placeholder.png'">
+          <div class="cart-item-info">
+            <div class="cart-item-name"><%= item.product?.name %></div>
+            <div class="cart-item-unit"><%= item.product?.quantity %> <%= item.product?.unit %></div>
+            <div class="cart-item-price">₹<%= item.price %> each</div>
+          </div>
+          <div class="qty-control">
+            <button class="qty-btn" data-qty-update="dec" data-product-id="<%= item.productId %>">−</button>
+            <span class="qty-num"><%= item.quantity %></span>
+            <button class="qty-btn" data-qty-update="inc" data-product-id="<%= item.productId %>">+</button>
+          </div>
+          <div style="text-align:right; min-width:70px;">
+            <div class="cart-item-total" style="font-family:var(--font-display); font-weight:700; font-size:15px;">₹<%= Math.round(item.price * item.quantity) %></div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="order-summary">
+      <div class="summary-title">Order Summary</div>
+      <% const subtotal = cartItems.reduce((s,i) => s + i.price * i.quantity, 0); %>
+      <% const deliveryFee = vendor?.vendorInfo?.deliveryFee || 0; %>
+      <% const tax = Math.round(subtotal * 0.05); %>
+      <% const total = subtotal + deliveryFee + tax; %>
+
+      <div class="summary-row">
+        <span>Subtotal (<%= cartItems.reduce((s,i)=>s+i.quantity,0) %> items)</span>
+        <span id="cartSubtotal">₹<%= Math.round(subtotal) %></span>
+      </div>
+      <div class="summary-row">
+        <span>Delivery Fee</span>
+        <span><%= deliveryFee === 0 ? '<span style="color:var(--green)">Free</span>' : '₹'+deliveryFee %></span>
+      </div>
+      <div class="summary-row">
+        <span>GST (5%)</span>
+        <span>₹<%= tax %></span>
+      </div>
+      <div class="summary-row total">
+        <span>Total</span>
+        <span style="color:var(--saffron);">₹<%= total %></span>
+      </div>
+      <% if (vendor?.vendorInfo?.minOrderAmount > subtotal) { %>
+        <div style="background:#fef9c3;color:#854d0e;padding:10px 14px;border-radius:var(--radius-md);font-size:13px;margin-bottom:12px;">
+          ⚠️ Minimum order ₹<%= vendor.vendorInfo.minOrderAmount %>. Add ₹<%= vendor.vendorInfo.minOrderAmount - Math.round(subtotal) %> more.
+        </div>
+      <% } %>
+      <a href="/customer/checkout" class="btn btn-primary btn-full" style="margin-top:8px; border-radius:var(--radius-md); text-align:center;">
+        <i class="fa fa-lock"></i> Proceed to Checkout
+      </a>
+      <a href="/stores" style="display:block; text-align:center; margin-top:12px; font-size:13px; color:var(--saffron);">
+        <i class="fa fa-plus"></i> Add more items
+      </a>
+    </div>
+  </div>
+  <% } %>
+</div>

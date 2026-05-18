@@ -1,0 +1,38 @@
+<div style="max-width:900px; margin:0 auto; padding:32px 24px;">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;">
+    <h2 style="font-family:var(--font-display);">📦 My Orders</h2>
+    <a href="/stores" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> New Order</a>
+  </div>
+
+  <% if (!orders.length) { %>
+  <div style="text-align:center; padding:80px 20px; background:var(--surface); border-radius:var(--radius-xl);">
+    <div style="font-size:64px; margin-bottom:16px;">📭</div>
+    <h3 style="margin-bottom:8px;">No orders yet</h3>
+    <p style="margin-bottom:24px;">Start shopping and your orders will appear here.</p>
+    <a href="/stores" class="btn btn-primary">Browse Stores</a>
+  </div>
+  <% } else { %>
+  <div class="order-list">
+    <% orders.forEach(order => { %>
+    <a href="/customer/orders/<%= order._id %>" class="order-card" style="display:flex;">
+      <div style="width:56px;height:56px;border-radius:12px;background:var(--saffron-light);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🛒</div>
+      <div class="order-info" style="flex:1;min-width:0;">
+        <div class="order-number">#<%= order.orderNumber %></div>
+        <div class="order-store"><%= order.vendor?.vendorInfo?.storeName || order.vendor?.name %></div>
+        <div class="order-items-preview">
+          <%= order.items.slice(0,2).map(i=>i.name).join(', ') %><% if(order.items.length>2){%> +<%= order.items.length-2 %> more<%}%>
+        </div>
+        <div style="font-size:12px;color:var(--ink-3);margin-top:2px;"><%= new Date(order.createdAt).toLocaleDateString('en-IN',{dateStyle:'medium'}) %></div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <span class="order-status-badge status-<%= order.status %>">
+          <%= order.status.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()) %>
+        </span>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:1rem;">₹<%= order.pricing.total %></div>
+        <div style="font-size:11px;color:var(--ink-3);">via <%= order.payment.method.toUpperCase() %></div>
+      </div>
+    </a>
+    <% }) %>
+  </div>
+  <% } %>
+</div>

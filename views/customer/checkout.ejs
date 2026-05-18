@@ -1,0 +1,141 @@
+<div style="max-width:1100px; margin:0 auto; padding:32px 24px;">
+  <h2 style="margin-bottom:24px; font-family:var(--font-display);">
+    <i class="fa fa-lock" style="color:var(--saffron);"></i> Checkout
+  </h2>
+
+  <form action="/customer/checkout/place" method="POST" id="checkoutForm">
+    <input type="hidden" name="couponCode" id="couponCodeHidden">
+    <div class="checkout-layout">
+      <div>
+        <!-- Delivery Address -->
+        <div class="checkout-section">
+          <div class="checkout-section-title"><i class="fa fa-location-dot"></i> Delivery Address</div>
+          <% if (!user.addresses.length) { %>
+            <div style="text-align:center; padding:20px;">
+              <p style="margin-bottom:12px;">No saved addresses.</p>
+              <a href="/customer/addresses" class="btn btn-outline btn-sm">+ Add Address</a>
+            </div>
+          <% } else { %>
+            <% user.addresses.forEach((addr, i) => { %>
+            <label class="address-option">
+              <input type="radio" name="addressIdx" value="<%= i %>" <%= i === 0 ? 'checked' : '' %>>
+              <div>
+                <div class="address-label"><%= addr.label || 'Address' %></div>
+                <div class="address-text"><%= addr.street %>, <%= addr.city %>, <%= addr.state %> — <%= addr.pincode %></div>
+              </div>
+            </label>
+            <% }) %>
+            <a href="/customer/addresses" style="font-size:13px; color:var(--saffron);"><i class="fa fa-plus"></i> Add new address</a>
+          <% } %>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="checkout-section">
+          <div class="checkout-section-title"><i class="fa fa-credit-card"></i> Payment Method</div>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="cod" checked>
+            <div class="payment-icon">💵</div>
+            <div><div class="payment-label">Cash on Delivery</div><div class="payment-desc">Pay when your order arrives</div></div>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="online" id="onlinePayRadio">
+            <div class="payment-icon">💳</div>
+            <div><div class="payment-label">Pay Online</div><div class="payment-desc">UPI, Cards, Net Banking via Razorpay</div></div>
+          </label>
+        </div>
+
+        <!-- Special Instructions -->
+        <div class="checkout-section">
+          <div class="checkout-section-title"><i class="fa fa-note-sticky"></i> Special Instructions</div>
+          <textarea name="instructions" class="form-control" placeholder="Any special requests? (optional)" rows="3"></textarea>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div>
+        <div class="order-summary" style="margin-bottom:16px;">
+          <div class="summary-title">Order Summary</div>
+          <!-- Items list -->
+          <div style="margin-bottom:16px; max-height:220px; overflow-y:auto;">
+            <% cartItems.forEach(item => { %>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+              <img src="<%= item.product?.thumbnail || '/images/product-placeholder.png' %>" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" onerror="this.src='/images/product-placeholder.png'">
+              <div style="flex:1; font-size:13px;">
+                <div style="font-weight:600;"><%= item.product?.name %></div>
+                <div style="color:var(--ink-3);">x<%= item.quantity %></div>
+              </div>
+              <div style="font-weight:700;font-size:13px;">₹<%= Math.round(item.price * item.quantity) %></div>
+            </div>
+            <% }) %>
+          </div>
+
+          <!-- Coupon -->
+          <div class="coupon-section">
+            <div class="coupon-row">
+              <input type="text" id="couponInput" class="coupon-input" placeholder="COUPON CODE">
+              <button type="button" id="applyCoupon" class="btn btn-outline btn-sm">Apply</button>
+            </div>
+            <div id="couponMsg" style="font-size:12px; margin-top:6px;"></div>
+          </div>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="subtotalVal" data-value="<%= subtotal %>">₹<%= Math.round(subtotal) %></span>
+          </div>
+          <div class="summary-row">
+            <span>Delivery</span>
+            <span id="deliveryFeeVal" data-value="<%= deliveryFee %>"><%= deliveryFee === 0 ? '<span style="color:var(--green)">Free</span>' : '₹'+deliveryFee %></span>
+          </div>
+          <div class="summary-row">
+            <span>Discount</span>
+            <span id="discountRow" class="summary-discount">₹0</span>
+          </div>
+          <div class="summary-row">
+            <span>GST (5%)</span>
+            <span id="taxVal" data-value="<%= tax %>">₹<%= tax %></span>
+          </div>
+          <div class="summary-row total">
+            <span>Total</span>
+            <span id="totalVal" style="color:var(--saffron);">₹<%= total %></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" style="margin-top:8px; border-radius:var(--radius-md);">
+            <i class="fa fa-bag-shopping"></i> Place Order
+          </button>
+          <p style="font-size:11px; text-align:center; color:var(--ink-3); margin-top:10px;">
+            <i class="fa fa-lock"></i> Secured by 256-bit SSL encryption
+          </p>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+// Razorpay integration
+document.getElementById('checkoutForm').addEventListener('submit', async function(e) {
+  const payMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+  if (payMethod !== 'online') return; // Let COD submit normally
+  e.preventDefault();
+  const total = parseInt(document.getElementById('totalVal').textContent.replace('₹',''));
+  const res = await fetch('/api/payment/create-order', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount: total })
+  });
+  const data = await res.json();
+  if (!data.success) { alert('Payment init failed'); return; }
+  const options = {
+    key: data.key, amount: total * 100, currency: 'INR',
+    name: 'FreshBasket', description: 'Order Payment',
+    order_id: data.orderId,
+    handler: function(response) {
+      document.getElementById('checkoutForm').submit();
+    },
+    prefill: { name: '<%= user.name %>', email: '<%= user.email %>' },
+    theme: { color: '#FF6B35' }
+  };
+  const rzp = new Razorpay(options);
+  rzp.open();
+});
+</script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>

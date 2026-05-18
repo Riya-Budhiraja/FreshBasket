@@ -1,0 +1,53 @@
+<div style="max-width:700px; margin:0 auto; padding:32px 24px;">
+  <h2 style="font-family:var(--font-display); margin-bottom:28px;">👤 My Profile</h2>
+
+  <div class="card card-body" style="margin-bottom:20px;">
+    <div style="display:flex;align-items:center;gap:20px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border);">
+      <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),var(--saffron-dark));display:flex;align-items:center;justify-content:center;font-size:28px;color:white;font-family:var(--font-display);font-weight:700;flex-shrink:0;">
+        <%= user.name[0].toUpperCase() %>
+      </div>
+      <div>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:1.3rem;"><%= user.name %></div>
+        <div style="color:var(--ink-3);font-size:14px;"><%= user.email %></div>
+        <div style="margin-top:6px;"><span class="order-status-badge status-delivered" style="font-size:11px;padding:3px 10px;"><%= user.role.charAt(0).toUpperCase()+user.role.slice(1) %></span></div>
+      </div>
+    </div>
+
+    <form action="/customer/profile" method="POST">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="name" class="form-control" value="<%= user.name %>">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" name="phone" class="form-control" value="<%= user.phone || '' %>" placeholder="9876543210">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email (read-only)</label>
+        <input type="email" class="form-control" value="<%= user.email %>" disabled style="background:var(--surface);color:var(--ink-3);">
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fa fa-floppy-disk"></i> Save Changes</button>
+    </form>
+  </div>
+
+  <!-- Account stats -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+    <a href="/customer/orders" style="text-align:center;padding:20px;background:var(--saffron-light);border-radius:var(--radius-lg);">
+      <div style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:var(--saffron);">📦</div>
+      <div style="font-weight:700;margin-top:4px;">Orders</div>
+      <div style="font-size:12px;color:var(--ink-3);">View history</div>
+    </a>
+    <a href="/customer/wishlist" style="text-align:center;padding:20px;background:#fff0f0;border-radius:var(--radius-lg);">
+      <div style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:var(--red);">❤️</div>
+      <div style="font-weight:700;margin-top:4px;">Wishlist</div>
+      <div style="font-size:12px;color:var(--ink-3);">Saved items</div>
+    </a>
+    <a href="/customer/addresses" style="text-align:center;padding:20px;background:var(--green-light);border-radius:var(--radius-lg);">
+      <div style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:var(--green);">📍</div>
+      <div style="font-weight:700;margin-top:4px;">Addresses</div>
+      <div style="font-size:12px;color:var(--ink-3);"><%= user.addresses.length %> saved</div>
+    </a>
+  </div>
+</div>

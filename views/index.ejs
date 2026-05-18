@@ -1,0 +1,200 @@
+<!-- ── HERO ──────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy fade-in-up">
+      <div class="hero-eyebrow">⚡ Fast delivery · Fresh every time</div>
+      <h1 class="hero-title">
+        Groceries & food,<br>at your <span class="highlight gradient-text">doorstep.</span>
+      </h1>
+      <p class="hero-desc">Order from your favourite local stores, supermarkets and restaurants. Delivered in 30 minutes or less with live tracking.</p>
+      <div class="hero-cta">
+        <a href="/stores" class="btn btn-primary btn-lg"><i class="fa fa-store"></i> Browse Stores</a>
+        <a href="/auth/register" class="btn btn-ghost btn-lg">Create Free Account</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>50+</strong><span>Local Stores</span></div>
+        <div class="hero-stat"><strong>1000+</strong><span>Products</span></div>
+        <div class="hero-stat"><strong>30min</strong><span>Avg Delivery</span></div>
+        <div class="hero-stat"><strong>4.8★</strong><span>Rating</span></div>
+      </div>
+    </div>
+    <div class="hero-image-wrap slide-in-right">
+      <div class="hero-main-img" style="background: linear-gradient(135deg, #fff3ef, #e8f5ee); display:flex; align-items:center; justify-content:center; font-size:120px;">🛒</div>
+      <div class="hero-float-card hero-float-1">
+        <div class="float-icon">🍅</div>
+        <div><div class="float-label">Fresh Tomatoes</div><div class="float-sub">₹40 / kg · Just restocked</div></div>
+      </div>
+      <div class="hero-float-card hero-float-2">
+        <div class="float-icon">🏍️</div>
+        <div><div class="float-label">Delivery in 28 min</div><div class="float-sub">Live tracking active</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CATEGORY PILLS ──────────────────────────── -->
+<div class="categories-strip">
+  <div class="cat-pills slide-in-left">
+    <a href="/stores" class="cat-pill active"><span class="cat-emoji">🏪</span> All</a>
+    <a href="/stores?category=grocery" class="cat-pill"><span class="cat-emoji">🛒</span> Grocery</a>
+    <a href="/stores?category=restaurant" class="cat-pill"><span class="cat-emoji">🍽️</span> Restaurants</a>
+    <a href="/stores?category=bakery" class="cat-pill"><span class="cat-emoji">🥐</span> Bakery</a>
+    <a href="/stores?category=beverage" class="cat-pill"><span class="cat-emoji">🥤</span> Beverages</a>
+    <a href="/stores?category=pharmacy" class="cat-pill"><span class="cat-emoji">💊</span> Pharmacy</a>
+  </div>
+</div>
+
+<!-- ── FEATURED PRODUCTS ───────────────────────── -->
+<% if (featuredProducts.length) { %>
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Today's <span>Picks</span></h2>
+    <a href="/stores" class="section-link">Browse all <i class="fa fa-arrow-right"></i></a>
+  </div>
+  <div class="products-grid">
+    <% featuredProducts.forEach(product => { %>
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="<%= product.thumbnail || '/images/product-placeholder.png' %>" alt="<%= product.name %>" onerror="this.src='/images/product-placeholder.png'">
+        <div class="product-badge <%= product.isVeg ? 'badge-veg' : 'badge-nonveg' %>"><%= product.isVeg ? '🟢 Veg' : '🔴 Non-veg' %></div>
+        <% if (product.discountPrice) { %>
+          <div class="product-badge badge-discount" style="top:auto;bottom:10px;left:10px;"><%= Math.round((product.price - product.discountPrice)/product.price*100) %>% OFF</div>
+        <% } %>
+        <% if (user) { %>
+          <button class="product-wishlist-btn" data-wishlist="<%= product._id %>" title="Add to wishlist"><i class="fa-regular fa-heart"></i></button>
+        <% } %>
+      </div>
+      <div class="product-info">
+        <div class="product-name"><%= product.name %></div>
+        <div class="product-unit"><%= product.quantity %> <%= product.unit %></div>
+        <div class="product-price-row">
+          <div>
+            <span class="product-price">₹<%= product.discountPrice || product.price %></span>
+            <% if (product.discountPrice) { %><span class="product-price-old">₹<%= product.price %></span><% } %>
+          </div>
+          <% if (user && user.role === 'customer') { %>
+            <button class="product-add-btn" data-add-cart="<%= product._id %>" title="Add to cart"><i class="fa fa-plus"></i></button>
+          <% } else { %>
+            <a href="/auth/login" class="product-add-btn"><i class="fa fa-plus"></i></a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<!-- ── STORES NEARBY ───────────────────────────── -->
+<% if (vendors.length) { %>
+<section class="section fade-in-up" style="background: linear-gradient(135deg, var(--surface) 0%, var(--white) 100%); border-radius: 24px; margin: 0 auto 40px;">
+  <div class="section-header">
+    <h2 class="section-title">Stores <span>Near You</span></h2>
+    <a href="/stores" class="section-link">See all <i class="fa fa-arrow-right"></i></a>
+  </div>
+  <div class="stores-grid">
+    <% vendors.forEach((vendor, index) => { %>
+    <a href="/store/<%= vendor._id %>" class="store-card hover-lift" style="animation-delay: <%= index * 0.1 %>s;">
+      <div class="store-banner">
+        <% if (vendor.vendorInfo.storeBanner) { %>
+          <img src="<%= vendor.vendorInfo.storeBanner %>" alt="">
+        <% } else { %>
+          <div class="store-banner-placeholder">
+            <%= vendor.vendorInfo.category === 'restaurant' ? '🍽️' : vendor.vendorInfo.category === 'bakery' ? '🥐' : vendor.vendorInfo.category === 'pharmacy' ? '💊' : '🛒' %>
+          </div>
+        <% } %>
+      </div>
+      <div class="store-logo">
+        <% if (vendor.vendorInfo.storeLogo) { %>
+          <img src="<%= vendor.vendorInfo.storeLogo %>" alt="">
+        <% } else { %>
+          <span><%= vendor.vendorInfo.storeName?.[0] || '🏪' %></span>
+        <% } %>
+      </div>
+      <div class="store-info">
+        <div class="store-name"><%= vendor.vendorInfo.storeName %></div>
+        <div class="store-meta">
+          <% if (vendor.vendorInfo.rating > 0) { %>
+            <span class="store-meta-item"><span class="store-rating">★</span> <%= vendor.vendorInfo.rating.toFixed(1) %></span>
+          <% } %>
+          <span class="store-meta-item"><i class="fa fa-clock"></i> <%= vendor.vendorInfo.preparationTime || 30 %> min</span>
+          <% if (vendor.vendorInfo.deliveryFee === 0) { %>
+            <span class="store-meta-item" style="color: var(--green);">Free delivery</span>
+          <% } else { %>
+            <span class="store-meta-item">₹<%= vendor.vendorInfo.deliveryFee %> delivery</span>
+          <% } %>
+          <span class="<%= vendor.vendorInfo.isOpen ? 'store-open-badge' : 'store-closed-badge' %>"><%= vendor.vendorInfo.isOpen ? 'Open' : 'Closed' %></span>
+        </div>
+      </div>
+    </a>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<!-- ── HOW IT WORKS ────────────────────────────── -->
+<section class="section slide-in-left">
+  <div class="section-header">
+    <h2 class="section-title">How <span>It Works</span></h2>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px;">
+    <% [
+      {icon:'🔍', step:'1', title:'Browse & Choose', desc:'Explore stores, browse products, and add your favourites to cart.'},
+      {icon:'💳', step:'2', title:'Quick Checkout', desc:'Choose delivery address, apply coupons, and pay securely.'},
+      {icon:'👨‍🍳', step:'3', title:'Order Prepared', desc:'Vendor confirms and starts preparing your order fresh.'},
+      {icon:'🏍️', step:'4', title:'Fast Delivery', desc:'Our delivery partner picks up and delivers right to your door.'}
+    ].forEach((item, i) => { %>
+    <div class="card hover-lift" style="text-align:center; padding: 32px 24px; position: relative; animation-delay: <%= i * 0.15 %>s;" data-aos="fade-up">
+      <div style="font-size: 56px; margin-bottom: 16px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));"><%= item.icon %></div>
+      <div style="position:absolute; top: 20px; right: 20px; width:32px; height:32px; background:var(--saffron-gradient); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; font-family:var(--font-display); box-shadow: 0 4px 12px rgba(255,107,53,0.3);"><%= item.step %></div>
+      <h3 style="margin-bottom:12px; font-size:1.1rem; color: var(--ink);"><%= item.title %></h3>
+      <p style="font-size:14px; line-height:1.6; color: var(--ink-2);"><%= item.desc %></p>
+    </div>
+    <% }) %>
+  </div>
+</section>
+
+<!-- ── CTA BANNER ────────────────────────────────── -->
+<section style="max-width:1280px; margin:0 auto; padding: 0 24px 80px;">
+  <% if (!user) { %>
+  <div class="glass" style="background: linear-gradient(135deg, var(--saffron-gradient) 0%, rgba(229,84,42,0.9) 100%); border-radius: var(--radius-xl); padding: 64px 48px; display:grid; grid-template-columns:1fr auto; gap:40px; align-items:center; box-shadow: var(--shadow-xl); position: relative; overflow: hidden;">
+    <div style="position: relative; z-index: 2;">
+      <h2 style="color:white; font-size:2.2rem; margin-bottom:16px; font-weight: 800;">Ready to order?</h2>
+      <p style="color:rgba(255,255,255,0.9); font-size:1.1rem; line-height: 1.6;">Create a free account and get ₹50 off your first order. Join thousands of happy customers.</p>
+      <div style="margin-top: 20px; display: flex; gap: 16px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.8); font-size: 14px;">
+          <i class="fa fa-check-circle" style="color: white;"></i>
+          <span>Free delivery on orders above ₹299</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.8); font-size: 14px;">
+          <i class="fa fa-check-circle" style="color: white;"></i>
+          <span>Live order tracking</span>
+        </div>
+      </div>
+    </div>
+    <a href="/auth/register" class="btn btn-lg hover-lift" style="background:white; color:var(--saffron); white-space:nowrap; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.15);">Get Started Free</a>
+    <div style="position: absolute; top: -50%; right: -10%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%); border-radius: 50%;"></div>
+    <div style="position: absolute; bottom: -30%; left: -5%; width: 200px; height: 200px; background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%); border-radius: 50%;"></div>
+  </div>
+  <% } else { %>
+  <div class="glass" style="background: linear-gradient(135deg, var(--green-gradient) 0%, rgba(45,157,106,0.9) 100%); border-radius: var(--radius-xl); padding: 64px 48px; display:grid; grid-template-columns:1fr auto; gap:40px; align-items:center; box-shadow: var(--shadow-xl); position: relative; overflow: hidden;">
+    <div style="position: relative; z-index: 2;">
+      <h2 style="color:white; font-size:2.2rem; margin-bottom:16px; font-weight: 800;">Welcome back, <%= user.name.split(' ')[0] %>!</h2>
+      <p style="color:rgba(255,255,255,0.9); font-size:1.1rem; line-height: 1.6;">Ready to explore more stores and discover great deals? Your next favorite meal is just a few clicks away.</p>
+      <div style="margin-top: 20px; display: flex; gap: 16px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.8); font-size: 14px;">
+          <i class="fa fa-clock" style="color: white;"></i>
+          <span>Fast delivery available</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.8); font-size: 14px;">
+          <i class="fa fa-star" style="color: white;"></i>
+          <span>Exclusive member deals</span>
+        </div>
+      </div>
+    </div>
+    <a href="/stores" class="btn btn-lg hover-lift" style="background:white; color:var(--green); white-space:nowrap; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.15);">Browse Stores</a>
+    <div style="position: absolute; top: -50%; right: -10%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%); border-radius: 50%;"></div>
+    <div style="position: absolute; bottom: -30%; left: -5%; width: 200px; height: 200px; background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%); border-radius: 50%;"></div>
+  </div>
+  <% } %>
+</section>

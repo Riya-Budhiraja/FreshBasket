@@ -1,0 +1,47 @@
+<div style="max-width:1280px;margin:0 auto;padding:32px 24px;">
+  <h2 style="font-family:var(--font-display);margin-bottom:4px;">
+    Search results for <span style="color:var(--saffron);">"<%= query %>"</span>
+  </h2>
+  <p style="color:var(--ink-3);margin-bottom:28px;"><%= products.length %> item<%= products.length !== 1 ? 's' : '' %> found</p>
+
+  <% if (!products.length) { %>
+  <div style="text-align:center;padding:80px;background:var(--surface);border-radius:var(--radius-xl);">
+    <div style="font-size:56px;margin-bottom:16px;">😕</div>
+    <h3 style="margin-bottom:8px;">Nothing found for "<%= query %>"</h3>
+    <p style="margin-bottom:20px;">Try different keywords or browse our stores.</p>
+    <a href="/stores" class="btn btn-primary">Browse Stores</a>
+  </div>
+  <% } else { %>
+  <div class="products-grid">
+    <% products.forEach(product => { %>
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="<%= product.thumbnail || '/images/product-placeholder.png' %>" alt="<%= product.name %>" onerror="this.src='/images/product-placeholder.png'" loading="lazy">
+        <% if (product.discountPrice) { %>
+          <div class="product-badge badge-discount"><%= Math.round((product.price-product.discountPrice)/product.price*100) %>% OFF</div>
+        <% } %>
+        <% if (user && user.role === 'customer') { %>
+          <button class="product-wishlist-btn" data-wishlist="<%= product._id %>"><i class="fa-regular fa-heart"></i></button>
+        <% } %>
+      </div>
+      <div class="product-info">
+        <div class="product-name"><%= product.name %></div>
+        <div style="font-size:11px;color:var(--saffron);margin-bottom:2px;"><i class="fa fa-store"></i> <%= product.vendor?.vendorInfo?.storeName || product.vendor?.name %></div>
+        <div class="product-unit"><%= product.quantity %> <%= product.unit %></div>
+        <div class="product-price-row">
+          <div>
+            <span class="product-price">₹<%= product.discountPrice || product.price %></span>
+            <% if (product.discountPrice) { %><span class="product-price-old">₹<%= product.price %></span><% } %>
+          </div>
+          <% if (user && user.role === 'customer') { %>
+            <button class="product-add-btn" data-add-cart="<%= product._id %>"><i class="fa fa-plus"></i></button>
+          <% } else { %>
+            <a href="/auth/login" class="product-add-btn"><i class="fa fa-plus"></i></a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+</div>

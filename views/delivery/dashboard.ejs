@@ -1,0 +1,70 @@
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+  <!-- Stats -->
+  <div class="stat-cards" style="grid-column:1/-1;">
+    <div class="stat-card"><div class="stat-icon blue"><i class="fa fa-motorcycle"></i></div><div><div class="stat-value"><%= totalDeliveries %></div><div class="stat-label">Total Deliveries</div></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><i class="fa fa-box"></i></div><div><div class="stat-value"><%= myActive.length %></div><div class="stat-label">Active Orders</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><i class="fa fa-star"></i></div><div><div class="stat-value"><%= user.deliveryInfo?.rating?.toFixed(1) || '—' %></div><div class="stat-label">Your Rating</div></div></div>
+  </div>
+
+  <!-- Available Orders -->
+  <div>
+    <h3 style="font-family:var(--font-display);margin-bottom:16px;font-size:1rem;">📦 Available to Pick Up (<%= available.length %>)</h3>
+    <% if (!available.length) { %>
+    <div style="text-align:center;padding:40px;background:white;border-radius:var(--radius-lg);border:1px solid var(--border);color:var(--ink-3);">
+      <div style="font-size:36px;margin-bottom:10px;">🏍️</div>
+      <p>No orders ready for pickup right now.</p>
+      <p style="font-size:12px;margin-top:4px;">Make sure you're set to <strong>Available</strong> above.</p>
+    </div>
+    <% } %>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <% available.forEach(order => { %>
+      <div style="background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;border-left:4px solid var(--saffron);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:15px;">#<%= order.orderNumber %></div>
+            <div style="font-size:13px;color:var(--ink-3);">from <strong><%= order.vendor?.vendorInfo?.storeName %></strong></div>
+          </div>
+          <div style="font-family:var(--font-display);font-weight:800;font-size:1.1rem;color:var(--saffron);">₹<%= order.pricing?.total %></div>
+        </div>
+        <div style="font-size:13px;margin-bottom:12px;">
+          <div><i class="fa fa-location-dot" style="color:var(--saffron);width:16px;"></i> Deliver to: <%= order.deliveryAddress?.street %>, <%= order.deliveryAddress?.city %></div>
+          <div style="margin-top:4px;"><i class="fa fa-bag-shopping" style="color:var(--ink-3);width:16px;"></i> <%= order.items?.length %> item(s) — <%= order.payment?.method?.toUpperCase() %></div>
+        </div>
+        <form action="/delivery/orders/<%= order._id %>/accept" method="POST">
+          <button type="submit" class="btn btn-primary btn-full btn-sm"><i class="fa fa-check"></i> Accept Delivery</button>
+        </form>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- My Active Orders -->
+  <div>
+    <h3 style="font-family:var(--font-display);margin-bottom:16px;font-size:1rem;">🏍️ My Active Deliveries (<%= myActive.length %>)</h3>
+    <% if (!myActive.length) { %>
+    <div style="text-align:center;padding:40px;background:white;border-radius:var(--radius-lg);border:1px solid var(--border);color:var(--ink-3);">
+      <div style="font-size:36px;margin-bottom:10px;">✅</div>
+      <p>No active deliveries. Accept an order to start!</p>
+    </div>
+    <% } %>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <% myActive.forEach(order => { %>
+      <div style="background:white;border:2px solid var(--green);border-radius:var(--radius-lg);padding:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:15px;">#<%= order.orderNumber %></div>
+            <div style="font-size:13px;color:var(--ink-3);">Customer: <strong><%= order.customer?.name %></strong> · <a href="tel:<%= order.customer?.phone %>" style="color:var(--green);"><%= order.customer?.phone %></a></div>
+          </div>
+          <span class="order-status-badge status-picked_up">On the Way</span>
+        </div>
+        <div style="font-size:13px;margin-bottom:12px;">
+          <div><i class="fa fa-location-dot" style="color:var(--green);width:16px;"></i> <%= order.deliveryAddress?.street %>, <%= order.deliveryAddress?.city %> — <%= order.deliveryAddress?.pincode %></div>
+        </div>
+        <form action="/delivery/orders/<%= order._id %>/deliver" method="POST" onsubmit="return confirm('Mark this order as delivered?')">
+          <button type="submit" class="btn btn-green btn-full btn-sm"><i class="fa fa-circle-check"></i> Mark as Delivered</button>
+        </form>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</div>

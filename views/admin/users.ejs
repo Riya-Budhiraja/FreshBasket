@@ -1,0 +1,28 @@
+<div class="dash-card">
+  <div class="dash-card-header"><span class="dash-card-title">All Users (<%= users.length %>)</span></div>
+  <div class="table-wrap">
+    <table class="dash-table">
+      <thead><tr><th>User</th><th>Role</th><th>Phone</th><th>Joined</th><th>Status</th></tr></thead>
+      <tbody>
+        <% users.forEach(u => { %>
+        <tr>
+          <td>
+            <div style="font-weight:600;font-size:14px;"><%= u.name %></div>
+            <div style="font-size:12px;color:var(--ink-3);"><%= u.email %></div>
+          </td>
+          <td>
+            <span style="font-size:12px;padding:3px 8px;border-radius:var(--radius-full);text-transform:capitalize;
+              background:<%=u.role==='vendor'?'var(--saffron-light)':u.role==='delivery'?'#dbeafe':'var(--surface)'%>;
+              color:<%=u.role==='vendor'?'var(--saffron)':u.role==='delivery'?'#2563eb':'var(--ink-3)'%>;">
+              <%= u.role %>
+            </span>
+          </td>
+          <td style="font-size:13px;color:var(--ink-3);"><%= u.phone || '—' %></td>
+          <td style="font-size:12px;color:var(--ink-3);"><%= new Date(u.createdAt).toLocaleDateString('en-IN',{dateStyle:'medium'}) %></td>
+          <td><span style="font-size:12px;padding:3px 8px;border-radius:var(--radius-full);background:<%= u.isActive ? 'var(--green-light)':'#fee2e2'%>;color:<%= u.isActive?'var(--green)':'var(--red)'%>;"><%= u.isActive ? '● Active' : '● Inactive' %></span></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>

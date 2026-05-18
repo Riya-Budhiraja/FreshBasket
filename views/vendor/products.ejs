@@ -1,0 +1,62 @@
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+  <div>
+    <span style="color:var(--ink-3);font-size:14px;"><%= products.length %> products listed</span>
+  </div>
+  <a href="/vendor/products/new" class="btn btn-primary"><i class="fa fa-plus"></i> Add Product</a>
+</div>
+
+<% if (!products.length) { %>
+<div style="text-align:center;padding:80px;background:white;border-radius:var(--radius-xl);border:1px solid var(--border);">
+  <div style="font-size:56px;margin-bottom:16px;">📦</div>
+  <h3 style="margin-bottom:8px;">No products yet</h3>
+  <p style="margin-bottom:20px;">Add your first product to start receiving orders.</p>
+  <a href="/vendor/products/new" class="btn btn-primary btn-lg"><i class="fa fa-plus"></i> Add First Product</a>
+</div>
+<% } else { %>
+<div class="dash-card">
+  <div class="table-wrap">
+    <table class="dash-table">
+      <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Featured</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% products.forEach(p => { %>
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <img src="<%= p.thumbnail || '/images/product-placeholder.png' %>" onerror="this.src='/images/product-placeholder.png'" style="width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--surface);">
+              <div>
+                <div style="font-weight:600;font-size:14px;"><%= p.name %></div>
+                <div style="font-size:12px;color:var(--ink-3);"><%= p.quantity %> <%= p.unit %></div>
+              </div>
+            </div>
+          </td>
+          <td><span style="background:var(--surface);padding:3px 10px;border-radius:var(--radius-full);font-size:12px;"><%= p.category %></span></td>
+          <td>
+            <div style="font-weight:700;">₹<%= p.discountPrice || p.price %></div>
+            <% if (p.discountPrice) { %><div style="font-size:11px;color:var(--ink-3);text-decoration:line-through;">₹<%= p.price %></div><% } %>
+          </td>
+          <td>
+            <span style="font-weight:600;color:<%= p.stock < 10 ? 'var(--red)' : 'var(--green)' %>"><%= p.stock %></span>
+          </td>
+          <td>
+            <span style="font-size:12px;padding:3px 8px;border-radius:var(--radius-full);background:<%= p.isAvailable ? 'var(--green-light)' : '#fee2e2' %>;color:<%= p.isAvailable ? 'var(--green)' : 'var(--red)' %>;">
+              <%= p.isAvailable ? '● Active' : '● Inactive' %>
+            </span>
+          </td>
+          <td style="text-align:center;">
+            <%= p.isFeatured ? '⭐' : '—' %>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <a href="/vendor/products/<%= p._id %>/edit" class="btn btn-sm btn-ghost" title="Edit"><i class="fa fa-pen"></i></a>
+              <form action="/vendor/products/<%= p._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Delete this product?')">
+                <button type="submit" class="btn btn-sm btn-danger" title="Delete"><i class="fa fa-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% } %>

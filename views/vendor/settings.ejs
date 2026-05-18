@@ -1,0 +1,55 @@
+<div style="max-width:700px;">
+  <form action="/vendor/settings" method="POST" enctype="multipart/form-data">
+    <div class="dash-card card-body" style="margin-bottom:16px;">
+      <h3 style="font-size:0.95rem;margin-bottom:16px;">Store Information</h3>
+      <div class="form-group">
+        <label class="form-label">Store Name</label>
+        <input type="text" name="storeName" class="form-control" value="<%= user.vendorInfo?.storeName || '' %>" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Store Description</label>
+        <textarea name="storeDescription" class="form-control"><%= user.vendorInfo?.storeDescription || '' %></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Store Logo</label>
+          <% if (user.vendorInfo?.storeLogo) { %><img src="<%= user.vendorInfo.storeLogo %>" style="width:60px;height:60px;border-radius:10px;object-fit:cover;margin-bottom:8px;border:1px solid var(--border);"><% } %>
+          <input type="file" name="storeLogo" class="form-control" accept="image/*">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Banner Image</label>
+          <% if (user.vendorInfo?.storeBanner) { %><img src="<%= user.vendorInfo.storeBanner %>" style="width:100%;height:50px;border-radius:8px;object-fit:cover;margin-bottom:8px;border:1px solid var(--border);"><% } %>
+          <input type="file" name="storeBanner" class="form-control" accept="image/*">
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-card card-body" style="margin-bottom:16px;">
+      <h3 style="font-size:0.95rem;margin-bottom:16px;">Delivery & Ordering</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Preparation Time (min)</label>
+          <input type="number" name="preparationTime" class="form-control" value="<%= user.vendorInfo?.preparationTime || 30 %>" min="5">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Min Order Amount (₹)</label>
+          <input type="number" name="minOrderAmount" class="form-control" value="<%= user.vendorInfo?.minOrderAmount || 0 %>" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Delivery Fee (₹)</label>
+          <input type="number" name="deliveryFee" class="form-control" value="<%= user.vendorInfo?.deliveryFee || 0 %>" min="0">
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <label class="toggle-switch">
+          <input type="checkbox" name="isOpen" value="true" <%= user.vendorInfo?.isOpen !== false ? 'checked' : '' %> onchange="this.form.isOpen.value = this.checked ? 'true' : 'false'">
+          <span class="toggle-slider"></span>
+        </label>
+        <span style="font-size:14px;font-weight:500;">Store is Open for Orders</span>
+      </div>
+      <input type="hidden" name="isOpen" value="<%= user.vendorInfo?.isOpen !== false ? 'true' : 'false' %>">
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg"><i class="fa fa-floppy-disk"></i> Save Settings</button>
+  </form>
+</div>

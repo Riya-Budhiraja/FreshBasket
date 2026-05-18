@@ -1,0 +1,82 @@
+<div style="display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start;">
+  <!-- Coupons list -->
+  <div class="dash-card">
+    <div class="dash-card-header"><span class="dash-card-title">Coupons (<%= coupons.length %>)</span></div>
+    <% if (!coupons.length) { %>
+    <div style="text-align:center;padding:48px;color:var(--ink-3);"><div style="font-size:36px;margin-bottom:12px;">🏷️</div><p>No coupons yet. Create your first one!</p></div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="dash-table">
+        <thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Min Order</th><th>Used</th><th>Valid Until</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <% coupons.forEach(c => { %>
+          <tr>
+            <td><span style="font-family:monospace;font-weight:700;font-size:15px;color:var(--saffron);letter-spacing:0.05em;"><%= c.code %></span></td>
+            <td style="font-size:13px;text-transform:capitalize;"><%= c.type %></td>
+            <td style="font-weight:700;"><%= c.type==='percentage' ? c.value+'%' : '₹'+c.value %></td>
+            <td style="font-size:13px;">₹<%= c.minOrderAmount || 0 %></td>
+            <td style="font-size:13px;"><%= c.usedCount %>/<%= c.usageLimit || '∞' %></td>
+            <td style="font-size:12px;color:var(--ink-3);"><%= c.validUntil ? new Date(c.validUntil).toLocaleDateString('en-IN') : '—' %></td>
+            <td><span style="font-size:11px;padding:3px 8px;border-radius:var(--radius-full);background:<%= c.isActive ? 'var(--green-light)':'#fee2e2'%>;color:<%= c.isActive?'var(--green)':'var(--red)'%>;"><%= c.isActive ? 'Active' : 'Inactive' %></span></td>
+            <td>
+              <form action="/admin/coupons/<%= c._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Delete coupon <%= c.code %>?')">
+                <button type="submit" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- Create coupon form -->
+  <div class="dash-card card-body">
+    <h3 style="font-size:0.95rem;margin-bottom:16px;">Create New Coupon</h3>
+    <form action="/admin/coupons" method="POST">
+      <div class="form-group">
+        <label class="form-label">Code *</label>
+        <input type="text" name="code" class="form-control" placeholder="SAVE50" required style="text-transform:uppercase;">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input type="text" name="description" class="form-control" placeholder="Get 50% off on orders above ₹200">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select name="type" class="form-control">
+            <option value="percentage">Percentage %</option>
+            <option value="flat">Flat ₹</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Value</label>
+          <input type="number" name="value" class="form-control" placeholder="50" required min="1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Min Order (₹)</label>
+          <input type="number" name="minOrderAmount" class="form-control" placeholder="200" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max Discount (₹)</label>
+          <input type="number" name="maxDiscount" class="form-control" placeholder="100" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Usage Limit</label>
+          <input type="number" name="usageLimit" class="form-control" placeholder="Unlimited">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Valid Until</label>
+          <input type="date" name="validUntil" class="form-control">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full"><i class="fa fa-plus"></i> Create Coupon</button>
+    </form>
+  </div>
+</div>

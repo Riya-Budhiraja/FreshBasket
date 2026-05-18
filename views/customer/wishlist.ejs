@@ -1,0 +1,59 @@
+<div style="max-width:1100px; margin:0 auto; padding:32px 24px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;">
+    <h2 style="font-family:var(--font-display);">❤️ My Wishlist <span style="font-size:1rem;color:var(--ink-3);font-weight:400;">(<%= products.length %> items)</span></h2>
+    <a href="/stores" class="btn btn-outline btn-sm"><i class="fa fa-store"></i> Browse More</a>
+  </div>
+
+  <% if (!products.length) { %>
+  <div class="wishlist-empty">
+    <div class="wishlist-empty-icon">💔</div>
+    <h3>Your wishlist is empty</h3>
+    <p style="margin-bottom:24px;">Save items you love by tapping the heart icon on any product.</p>
+    <a href="/stores" class="btn btn-primary btn-lg"><i class="fa fa-store"></i> Explore Stores</a>
+  </div>
+  <% } else { %>
+  <div class="products-grid">
+    <% products.forEach(product => { %>
+    <div class="product-card" id="wish-<%= product._id %>">
+      <div class="product-img-wrap">
+        <img src="<%= product.thumbnail || '/images/product-placeholder.png' %>" alt="<%= product.name %>" onerror="this.src='/images/product-placeholder.png'">
+        <% if (product.discountPrice) { %>
+          <div class="product-badge badge-discount"><%= Math.round((product.price - product.discountPrice)/product.price*100) %>% OFF</div>
+        <% } %>
+        <button class="product-wishlist-btn active" data-wishlist="<%= product._id %>" title="Remove from wishlist" style="color:var(--red);">
+          <i class="fa fa-heart"></i>
+        </button>
+      </div>
+      <div class="product-info">
+        <div class="product-name"><%= product.name %></div>
+        <div class="product-unit"><%= product.quantity %> <%= product.unit %></div>
+        <% if (product.vendor) { %>
+          <div style="font-size:11px;color:var(--ink-3);margin-bottom:6px;"><i class="fa fa-store"></i> <%= product.vendor.vendorInfo?.storeName || product.vendor.name %></div>
+        <% } %>
+        <div class="product-price-row">
+          <div>
+            <span class="product-price">₹<%= product.discountPrice || product.price %></span>
+            <% if (product.discountPrice) { %><span class="product-price-old">₹<%= product.price %></span><% } %>
+          </div>
+          <button class="product-add-btn" data-add-cart="<%= product._id %>" title="Add to cart"><i class="fa fa-cart-plus"></i></button>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+</div>
+
+<script>
+// Remove wishlist card from UI when toggled off
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-wishlist]');
+  if (!btn) return;
+  setTimeout(() => {
+    if (!btn.classList.contains('active')) {
+      const card = document.getElementById('wish-' + btn.dataset.wishlist);
+      if (card) { card.style.opacity = '0'; card.style.transform = 'scale(0.9)'; card.style.transition = '0.3s'; setTimeout(() => card.remove(), 300); }
+    }
+  }, 300);
+});
+</script>

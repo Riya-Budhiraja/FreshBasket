@@ -1,0 +1,70 @@
+<!-- Stats -->
+<div class="stat-cards">
+  <div class="stat-card">
+    <div class="stat-icon orange"><i class="fa fa-receipt"></i></div>
+    <div><div class="stat-value"><%= stats.totalOrders %></div><div class="stat-label">Total Orders</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fa fa-clock"></i></div>
+    <div><div class="stat-value"><%= stats.pendingOrders %></div><div class="stat-label">Active Orders</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fa fa-indian-rupee-sign"></i></div>
+    <div><div class="stat-value">₹<%= stats.todayRevenue?.toFixed(0) || 0 %></div><div class="stat-label">Today's Revenue</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple"><i class="fa fa-box-open"></i></div>
+    <div><div class="stat-value"><%= stats.products %></div><div class="stat-label">Products Listed</div></div>
+  </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="dash-card">
+  <div class="dash-card-header">
+    <span class="dash-card-title">Recent Orders</span>
+    <a href="/vendor/orders" class="btn btn-sm btn-ghost">View All</a>
+  </div>
+  <% if (!recentOrders.length) { %>
+  <div style="text-align:center;padding:48px;color:var(--ink-3);">
+    <div style="font-size:36px;margin-bottom:12px;">📭</div>
+    <p>No orders yet. <a href="/vendor/products/new" style="color:var(--saffron);">Add products</a> to get started!</p>
+  </div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="dash-table">
+      <thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        <% recentOrders.forEach(order => { %>
+        <tr>
+          <td><a href="/vendor/orders" style="font-weight:700;color:var(--saffron);">#<%= order.orderNumber %></a></td>
+          <td>
+            <div style="font-weight:600;"><%= order.customer?.name %></div>
+            <div style="font-size:12px;color:var(--ink-3);"><%= order.customer?.phone %></div>
+          </td>
+          <td>
+            <div style="font-size:13px;"><%= order.items.slice(0,2).map(i=>i.name).join(', ') %><% if(order.items.length>2){%><br><span style="color:var(--ink-3);">+<%=order.items.length-2%> more</span><%}%></div>
+          </td>
+          <td><strong>₹<%= order.pricing.total %></strong></td>
+          <td><span class="order-status-badge status-<%= order.status %>"><%= order.status.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()) %></span></td>
+          <td>
+            <select class="form-control" style="min-width:130px;font-size:13px;padding:6px 8px;" data-order-status="<%= order._id %>">
+              <% ['pending','confirmed','preparing','ready','cancelled'].forEach(s => { %>
+                <option value="<%= s %>" <%= order.status === s ? 'selected' : '' %>><%= s.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()) %></option>
+              <% }) %>
+            </select>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</div>
+
+<!-- Quick Actions -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px;">
+  <a href="/vendor/products/new" class="btn btn-primary"><i class="fa fa-plus"></i> Add Product</a>
+  <a href="/vendor/orders" class="btn btn-ghost"><i class="fa fa-receipt"></i> Manage Orders</a>
+  <a href="/vendor/settings" class="btn btn-ghost"><i class="fa fa-gear"></i> Store Settings</a>
+  <a href="/store/<%= user._id %>" target="_blank" class="btn btn-ghost"><i class="fa fa-eye"></i> View Store</a>
+</div>

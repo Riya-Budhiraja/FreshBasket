@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | Admin — FreshBasket</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body class="dash-body admin-body">
+<% if (success && success.length) { %>
+  <div class="flash flash-success"><i class="fa fa-circle-check"></i> <%= success[0] %> <button class="flash-close" onclick="this.parentElement.remove()">×</button></div>
+<% } %>
+<% if (error && error.length) { %>
+  <div class="flash flash-error"><i class="fa fa-circle-xmark"></i> <%= error[0] %> <button class="flash-close" onclick="this.parentElement.remove()">×</button></div>
+<% } %>
+<div class="dash-layout">
+  <aside class="dash-sidebar admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="/" class="nav-logo"><span class="logo-icon">🧺</span><span class="logo-text">Fresh<strong>Basket</strong></span></a>
+      <span class="sidebar-role-badge admin-badge">Admin</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/admin/dashboard" class="<%= title === 'Admin Dashboard' ? 'active' : '' %>"><i class="fa fa-gauge-high"></i> Dashboard</a>
+      <a href="/admin/vendors" class="<%= title === 'Vendors' ? 'active' : '' %>"><i class="fa fa-store"></i> Vendors</a>
+      <a href="/admin/users" class="<%= title === 'Users' ? 'active' : '' %>"><i class="fa fa-users"></i> Users</a>
+      <a href="/admin/orders" class="<%= title === 'All Orders' ? 'active' : '' %>"><i class="fa fa-receipt"></i> Orders</a>
+      <a href="/admin/delivery-partners" class="<%= title === 'Delivery Partners' ? 'active' : '' %>"><i class="fa fa-motorcycle"></i> Delivery</a>
+      <a href="/admin/coupons" class="<%= title === 'Coupons' ? 'active' : '' %>"><i class="fa fa-tag"></i> Coupons</a>
+      <div class="sidebar-divider"></div>
+      <a href="/"><i class="fa fa-house"></i> Visit Site</a>
+      <a href="/auth/logout" class="sidebar-logout"><i class="fa fa-arrow-right-from-bracket"></i> Logout</a>
+    </nav>
+  </aside>
+  <div class="dash-main">
+    <header class="dash-topbar">
+      <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fa fa-bars"></i></button>
+      <h1 class="dash-page-title"><%= title %></h1>
+      <div class="dash-topbar-right"><span class="topbar-user">Admin 🛡️</span></div>
+    </header>
+    <div class="dash-content"><%- body %></div>
+  </div>
+</div>
+<script src="/js/main.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

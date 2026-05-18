@@ -1,0 +1,112 @@
+<!-- Store Hero Banner -->
+<div class="store-hero">
+  <% if (vendor.vendorInfo.storeBanner) { %>
+    <img src="<%= vendor.vendorInfo.storeBanner %>" alt="">
+  <% } else { %>
+    <div style="width:100%;height:100%;background:linear-gradient(135deg,var(--saffron-light),var(--green-light));display:flex;align-items:center;justify-content:center;font-size:80px;">
+      <%= vendor.vendorInfo.category === 'restaurant' ? '🍽️' : vendor.vendorInfo.category === 'bakery' ? '🥐' : vendor.vendorInfo.category === 'pharmacy' ? '💊' : '🛒' %>
+    </div>
+  <% } %>
+  <div class="store-hero-overlay"></div>
+  <div class="store-hero-info">
+    <div class="store-hero-logo">
+      <% if (vendor.vendorInfo.storeLogo) { %>
+        <img src="<%= vendor.vendorInfo.storeLogo %>" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:11px;">
+      <% } else { %>
+        <div style="width:100%;height:100%;background:var(--saffron);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:28px;color:white;font-weight:700;font-family:var(--font-display);">
+          <%= vendor.vendorInfo.storeName?.[0]?.toUpperCase() || '🏪' %>
+        </div>
+      <% } %>
+    </div>
+    <h1 class="store-hero-name"><%= vendor.vendorInfo.storeName %></h1>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:rgba(255,255,255,0.9);margin-top:8px;">
+      <% if (vendor.vendorInfo.rating > 0) { %><span>⭐ <%= vendor.vendorInfo.rating.toFixed(1) %> rating</span><% } %>
+      <span>⏱️ <%= vendor.vendorInfo.preparationTime || 30 %>–<%= (vendor.vendorInfo.preparationTime || 30) + 10 %> mins</span>
+      <span>🛵 <%= vendor.vendorInfo.deliveryFee === 0 ? 'Free delivery' : '₹'+vendor.vendorInfo.deliveryFee+' delivery' %></span>
+      <% if (vendor.vendorInfo.minOrderAmount > 0) { %><span>🛒 Min ₹<%= vendor.vendorInfo.minOrderAmount %></span><% } %>
+      <span class="<%= vendor.vendorInfo.isOpen ? 'store-open-badge' : 'store-closed-badge' %>"><%= vendor.vendorInfo.isOpen ? '● Open Now' : '● Closed' %></span>
+    </div>
+    <% if (vendor.vendorInfo.storeDescription) { %>
+      <p style="color:rgba(255,255,255,0.75);font-size:13px;margin-top:6px;"><%= vendor.vendorInfo.storeDescription %></p>
+    <% } %>
+  </div>
+</div>
+
+<!-- Store page body -->
+<div class="store-page-layout">
+  <!-- Categories sidebar -->
+  <div class="store-cats-sidebar">
+    <a href="/store/<%= vendor._id %>" class="store-cat-link <%= !activeCategory ? 'active' : '' %>">All Items</a>
+    <% categories.forEach(cat => { %>
+    <a href="/store/<%= vendor._id %>?cat=<%= encodeURIComponent(cat) %>" class="store-cat-link <%= activeCategory === cat ? 'active' : '' %>"><%= cat %></a>
+    <% }) %>
+  </div>
+
+  <!-- Products -->
+  <div>
+    <% if (!products.length) { %>
+    <div style="text-align:center;padding:60px;background:var(--surface);border-radius:var(--radius-xl);">
+      <div style="font-size:48px;margin-bottom:12px;">🍽️</div>
+      <h3>No items available</h3>
+      <p>Check back later!</p>
+    </div>
+    <% } else { %>
+
+    <!-- Group by category -->
+    <%
+      const grouped = {};
+      products.forEach(p => {
+        if (!grouped[p.category]) grouped[p.category] = [];
+        grouped[p.category].push(p);
+      });
+    %>
+    <% Object.entries(grouped).forEach(([cat, prods]) => { %>
+    <div style="margin-bottom:36px;" id="cat-<%= cat.replace(/\s+/g,'-') %>">
+      <h3 style="font-family:var(--font-display);font-size:1.1rem;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--saffron-light);">
+        <%= cat %>
+        <span style="font-size:13px;color:var(--ink-3);font-weight:400;font-family:var(--font-body);margin-left:8px;"><%= prods.length %> items</span>
+      </h3>
+      <div class="products-grid">
+        <% prods.forEach(product => { %>
+        <div class="product-card" id="prod-<%= product._id %>">
+          <div class="product-img-wrap">
+            <img src="<%= product.thumbnail || '/images/product-placeholder.png' %>" alt="<%= product.name %>" onerror="this.src='/images/product-placeholder.png'" loading="lazy">
+            <div class="product-badge <%= product.isVeg ? 'badge-veg' : 'badge-nonveg' %>">
+              <span style="width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;"></span>
+              <%= product.isVeg ? 'Veg' : 'Non-veg' %>
+            </div>
+            <% if (product.discountPrice) { %>
+              <div class="product-badge badge-discount" style="top:auto;bottom:10px;"><%= Math.round((product.price-product.discountPrice)/product.price*100) %>% OFF</div>
+            <% } %>
+            <% if (user && user.role === 'customer') { %>
+            <button class="product-wishlist-btn" data-wishlist="<%= product._id %>"><i class="fa-regular fa-heart"></i></button>
+            <% } %>
+          </div>
+          <div class="product-info">
+            <div class="product-name" title="<%= product.name %>"><%= product.name %></div>
+            <div class="product-unit"><%= product.quantity %> <%= product.unit %></div>
+            <% if (product.rating > 0) { %>
+              <div style="font-size:11px;color:var(--yellow);margin-bottom:4px;">★ <%= product.rating.toFixed(1) %> (<%= product.totalRatings %>)</div>
+            <% } %>
+            <div class="product-price-row">
+              <div>
+                <span class="product-price">₹<%= product.discountPrice || product.price %></span>
+                <% if (product.discountPrice) { %><span class="product-price-old">₹<%= product.price %></span><% } %>
+              </div>
+              <% if (!vendor.vendorInfo.isOpen) { %>
+                <span style="font-size:11px;color:var(--red);">Closed</span>
+              <% } else if (user && user.role === 'customer') { %>
+                <button class="product-add-btn" data-add-cart="<%= product._id %>"><i class="fa fa-plus"></i></button>
+              <% } else { %>
+                <a href="/auth/login" class="product-add-btn"><i class="fa fa-plus"></i></a>
+              <% } %>
+            </div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+    <% }) %>
+    <% } %>
+  </div>
+</div>
